@@ -246,11 +246,11 @@ def build_set_exclude_branches(exclude_branches: str) -> Set[str]:
 @click.option("--max-idle-days", required=True, type=int, help="Max. no. of idle days (without commits)")
 @click.version_option(version=__version__)
 def main(dry_run: bool, repo_url: str, exclude_branches: str, max_idle_days: int):
-    """Delete GitHub branches that have been idle beyond a configurable threshold.
+    """
+    This CLI tool deletes GitHub branches from a repository based on the
+    number of idle days.
 
-    Authenticate with GitHub, determine which branches are eligible for
-    deletion based on their idle period, and remove them (or simulate
-    removal in dry-run mode).
+    Support dry-run mode to preview deletions and branch exclusion
 
     Require GitHub token with content write scope.
     """
