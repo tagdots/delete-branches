@@ -1,16 +1,3 @@
-"""Delete GitHub branches that have been idle beyond a configurable threshold.
-
-This CLI tool deletes GitHub branches from a repository based on a
-maximum age in days (max-days). It has an option to exclude one or
-more branches (exclude-branches).
-
-Usage:
-    delete-branches --repo-url <url> --max-idle-days N [--exclude-branches "comma-separated branches"] [--dry-run]
-
-Environment:
-    GH_TOKEN - required GitHub personal access token with content write scope.
-"""
-
 import os
 import sys
 from contextlib import suppress
@@ -45,7 +32,7 @@ def get_auth() -> Github:
     try:
         gh_token = os.environ["GH_TOKEN"]
         gh = Github(auth=Auth.Token(gh_token), per_page=100)
-        gh.get_rate_limit()
+        gh.current_rate_limits.update()
         return gh
 
     except KeyError:
@@ -259,11 +246,13 @@ def build_set_exclude_branches(exclude_branches: str) -> Set[str]:
 @click.option("--max-idle-days", required=True, type=int, help="Max. no. of idle days (without commits)")
 @click.version_option(version=__version__)
 def main(dry_run: bool, repo_url: str, exclude_branches: str, max_idle_days: int):
-    """Main entry point for the branch deletion CLI.
+    """Delete GitHub branches that have been idle beyond a configurable threshold.
 
-    Authenticates with GitHub, determines which branches are eligible for
-    deletion based on their idle period, and removes them (or simulates
+    Authenticate with GitHub, determine which branches are eligible for
+    deletion based on their idle period, and remove them (or simulate
     removal in dry-run mode).
+
+    Require GitHub token with content write scope.
     """
     print(
         f"\n🚀 Starting Delete GitHub Branches (dry-run: {dry_run}, exclude-branches: "
